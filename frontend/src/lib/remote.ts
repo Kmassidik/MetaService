@@ -96,12 +96,16 @@ const FIX_WHAT_MAC: Record<string, string> = {
   password_login: "Writes one file under /etc/ssh/sshd_config.d that stops password logins, checks it with sshd -t, and proves the result before finishing. Your key login keeps working. Remove it anytime: sudo rm /etc/ssh/sshd_config.d/00-metaservice-login.conf",
 }
 
-/** The line the owner can paste on the computer when the panel cannot run the fix itself (a login without sudo): a Mac turns Apple's firewall on, Linux allows SSH first. */
+/** The line the owner can paste on the computer when the panel cannot run the fix itself (a login without sudo): a Mac turns Apple's firewall on, Linux allows SSH first.
+ * The panel may reach the machine through a forwarded public port (NAT) — that port exists only on the router, and sshd usually listens on 22.
+ * Both ports are allowed, so the firewall cannot cut the real SSH listener. */
 export function firewallCommand(os: string, sshPort: string | number): string {
   if (os === 'Darwin' || os === 'macOS') return 'sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on'
   const port = Number(sshPort)
   const safe = Number.isInteger(port) && port >= 1 && port <= 65535 ? port : 22
-  return `sudo ufw allow ${safe}/tcp && sudo ufw --force enable`
+  const listen = safe === 22 ? '22' : `$(ss -tln 2>/dev/null | awk '$4 ~ /:22$/ {print $4}' | grep -oE '[0-9]+$' | head -1)`
+  const listenRule = listen === '22' || listen === safe ? '' : ` && sudo ufw allow ${listen}/tcp`
+  return `sudo ufw allow ${safe}/tcp${listenRule} && sudo ufw --force enable`
 }
 
 export const fixWhat = (offer: InstallOffer, os = ''): string => (os === 'Darwin' || os === 'macOS' ? FIX_WHAT_MAC[offer.part] : undefined) ?? FIX_WHAT[offer.part] ?? 'Installs it with apt.'

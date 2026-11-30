@@ -208,6 +208,25 @@ final class FirewallFixTests: XCTestCase {
         XCTAssertTrue(script.contains(InstallMissingScripts.doneMarker))
     }
 
+    /// When the parent reaches the machine through a forwarded public port, that port exists only on the router.
+    /// The script must also allow the port sshd actually listens on (found with `ss -tln`), or the firewall cuts SSH.
+    func testTheLinuxScriptAlsoAllowsTheListeningPortWhenThePublicPortDiffers() {
+        let script = FirewallScript.script(mac: false, sshPort: 1003)
+        XCTAssertTrue(script.contains("ufw allow 1003/tcp"))
+        XCTAssertTrue(script.contains("ss -tln"))
+        XCTAssertTrue(script.contains("listen_port"))
+        XCTAssertTrue(script.contains("ufw allow $listen_port/tcp"))
+        let forwardAllow = script.range(of: "ufw allow 1003/tcp")
+        let listenAllow = script.range(of: "ufw allow $listen_port/tcp")
+        let enable = script.range(of: "ufw --force enable")
+        XCTAssertNotNil(forwardAllow)
+        XCTAssertNotNil(listenAllow)
+        XCTAssertNotNil(enable)
+        XCTAssertLessThan(forwardAllow!.lowerBound, listenAllow!.lowerBound)
+        XCTAssertLessThan(listenAllow!.lowerBound, enable!.lowerBound)
+        XCTAssertTrue(script.contains("grep -q \"$listen_port/tcp\""))
+    }
+
     func testTheMacScriptUsesAppleToolAndChecksTheResult() {
         let script = FirewallScript.script(mac: true, sshPort: 22)
         XCTAssertTrue(script.contains("socketfilterfw --setglobalstate on"))
