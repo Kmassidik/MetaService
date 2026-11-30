@@ -11,7 +11,7 @@ enum RemoteFailure: Error {
 
     var api: ApiFailure {
         switch self {
-        case .notAllowed: return ApiFailure(status: .badRequest, code: "remote_not_allowed", message: "only computers on this network can be connected (a private address)")
+        case .notAllowed: return ApiFailure(status: .badRequest, code: "remote_not_allowed", message: "that address is not a usable target (loopback is refused unless the server allows it)")
         case .unreachable: return ApiFailure(status: .badGateway, code: "remote_unreachable", message: "cannot reach that computer: check its address and that SSH (Remote Login) is on")
         case .noHostKey: return ApiFailure(status: .badGateway, code: "remote_no_host_key", message: "that computer did not show an SSH host key: is SSH (Remote Login) on, and is the port right?")
         case .hostKeyChanged: return ApiFailure(status: .conflict, code: "remote_host_key_changed", message: "that computer's SSH host key is not the one we trusted before. Nothing was changed; check that it is the right computer")

@@ -25,12 +25,11 @@ final class RemoteTargetTests: XCTestCase {
         XCTAssertEqual(try RemoteTarget(host: "10.0.0.5", port: 65535, user: "u").port, 65535)
     }
 
-    func testOnlyListedAddressesAreAllowed() throws {
-        XCTAssertFalse(RemoteTarget.allowed(address: "192.168.100.40", allowLoopback: false), "a private address on the office network is not allowed by itself any more")
-        XCTAssertTrue(RemoteTarget.allowed(address: "192.168.100.40", allowLoopback: false, extra: ["192.168.100.40"]))
-        XCTAssertFalse(RemoteTarget.allowed(address: "8.8.8.8", allowLoopback: false))
-        XCTAssertTrue(RemoteTarget.allowed(address: "202.51.196.202", allowLoopback: false, extra: ["202.51.196.202"]))
-        XCTAssertFalse(RemoteTarget.allowed(address: "999.1.1.1", allowLoopback: true))
+    func testAnyValidAddressIsAllowed() {
+        for address in ["192.168.100.40", "192.168.2.101", "10.0.0.5", "172.16.0.9", "8.8.8.8", "202.51.196.202"] {
+            XCTAssertTrue(RemoteTarget.allowed(address: address, allowLoopback: false), address)
+        }
+        XCTAssertFalse(RemoteTarget.allowed(address: "999.1.1.1", allowLoopback: true), "not a valid IPv4 address")
     }
 
     func testLoopbackIsAllowedOnlyWhenTurnedOn() {

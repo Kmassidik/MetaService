@@ -28,11 +28,12 @@ public struct RemoteTarget: Equatable, Sendable {
 
     public var isAddress: Bool { IPv4.isValid(host) }
 
-    /// Whether this address may be a target: loopback only when the operator turned that on (the tests and demos do),
-    /// or an exact address the owner listed (a private one on another network, or a public one).
+    /// Whether this address may be a target: any valid IPv4 that is not loopback (loopback only when the operator turned that on).
+    /// The machine must still answer SSH at the address, which is its own proof. The old owner allowlist (ROOT_REMOTE_EXTRA_ADDRESSES)
+    /// is gone: every public or private address is allowed, so machines can be added without touching server configuration first.
     public static func allowed(address: String, allowLoopback: Bool, extra: Set<String> = []) -> Bool {
         if IPv4.isLoopback(address) { return allowLoopback }
-        return extra.contains(address)
+        return IPv4.isValid(address)
     }
 
     private static func matches(_ expression: NSRegularExpression, _ text: String) -> Bool {
