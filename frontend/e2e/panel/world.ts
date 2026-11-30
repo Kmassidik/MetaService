@@ -8,7 +8,7 @@ import { signIn, writeHeaders, type Session } from '../support/admin.ts'
 import { readRecord, textField } from '../support/json.ts'
 import { freePort } from '../support/net.ts'
 import { agentBinary, chatBuilder } from '../support/paths.ts'
-import { scanSettings, startRoot, type RunningRoot } from '../support/root.ts'
+import { startRoot, type RunningRoot } from '../support/root.ts'
 
 export const AI_KEY = 'sk-e2e-not-a-real-key-0123456789'
 export const XSS = '<img src=x onerror="window.__xss=1">'
@@ -57,11 +57,9 @@ export async function startWorld(extraEnv: string[] = []): Promise<World> {
   const provider = await startProvider()
   const bundleDir = join(mkdtempSync(join(tmpdir(), 'ms-e2e-bundles-')), 'bundles')
   for (const version of BUNDLE_VERSIONS) spawnSync('python3', [chatBuilder, '--version', version, '--out', bundleDir])
-  const scan = scanSettings()
   const root = await startRoot({
-    envLines: [...scan.envLines, ...extraEnv, `AI_BASE_URL=${provider.base}`, `AI_API_KEY=${AI_KEY}`, `AI_DEFAULT_MODEL=${AI_MODEL}`],
+    envLines: [...extraEnv, `AI_BASE_URL=${provider.base}`, `AI_API_KEY=${AI_KEY}`, `AI_DEFAULT_MODEL=${AI_MODEL}`],
     args: ['--bundle-dir', bundleDir],
-    processEnv: scan.processEnv,
   })
   return { provider, root, session: null }
 }

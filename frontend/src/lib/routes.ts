@@ -24,7 +24,6 @@ const PAGES: Record<string, Page> = {
   '/network': 'network',
   '/settings': 'mcp',
   '/deployments': 'machines',
-  '/scan': 'machines',
   '/activity': 'health',
   '/bundle': 'mcp',
   '/ai': 'mcp',

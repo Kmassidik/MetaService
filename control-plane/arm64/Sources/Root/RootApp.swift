@@ -18,7 +18,6 @@ func buildOperatorApplication(services: Services) -> some ApplicationProtocol {
     WorkloadRoutes(services: services, guards: guards).register(on: router.group())
     ExternalServiceRoutes(services: services, guards: guards).register(on: router.group())
     BundleRoutes(services: services, guards: guards).registerOperator(on: router.group())
-    ScanRoutes(services: services, guards: guards).register(on: router.group())
     RemoteRoutes(services: services, guards: guards).register(on: router.group())
     RemoteInstallRoutes(services: services, guards: guards).register(on: router.group())
     TerminalRoutes(services: services, guards: guards).register(on: router.group())

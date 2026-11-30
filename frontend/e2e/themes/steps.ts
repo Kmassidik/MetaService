@@ -4,13 +4,11 @@ import type { HTTPRequest } from 'puppeteer-core'
 import type { Requirement } from '../../src/lib/types.ts'
 import { ADMIN } from '../support/admin.ts'
 import type { Browse } from '../support/page.ts'
-import { SCAN_PREFIX } from '../support/root.ts'
 import { openMachine, openTab } from '../machine/steps.ts'
 import { MAC, OFFLINE } from './fleet.ts'
 
 const SHORT_WAIT_MS = 10000
 const STEP_WAIT_MS = 20000
-const FOUND_ADDRESS = `${SCAN_PREFIX}.40`
 const LOOPBACK = '127.0.0.1'
 const LIVE_MACHINE = 'studio'
 
@@ -72,13 +70,11 @@ function failingAnswer(fingerprint: string) {
 const dialogSays = (b: Browse, pattern: RegExp) =>
   b.until((source) => new RegExp(source, 'i').test(document.querySelector<HTMLElement>('dialog[open]')?.innerText ?? ''), { timeout: STEP_WAIT_MS }, pattern.source)
 
-/** Find machines, Scan now, Add on the found row, Look at it, a user name, Log in and check. Returns a function that stops the made-up answer. */
+/** Find machines, Add by address, Look at it, a user name, Log in and check. Returns a function that stops the made-up answer. */
 export async function addMachineCheck(b: Browse, sshPort: number, fingerprint: string): Promise<() => Promise<void>> {
   await b.go('#/machines/find')
-  await b.until(() => document.body.innerText.includes('Looks at'), { timeout: SHORT_WAIT_MS })
-  await b.click('Scan now')
-  await b.page.waitForSelector(`button[aria-label="Add ${FOUND_ADDRESS}"]`, { timeout: STEP_WAIT_MS })
-  await b.page.click(`button[aria-label="Add ${FOUND_ADDRESS}"]`)
+  await b.until(() => document.body.innerText.includes('Add by address'), { timeout: SHORT_WAIT_MS })
+  await b.click('Add by address')
   await b.page.waitForSelector('dialog[open] #connect-host')
   await b.type('#connect-host', LOOPBACK)
   await b.type('#connect-port', String(sshPort))

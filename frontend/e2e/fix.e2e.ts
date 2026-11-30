@@ -13,7 +13,7 @@ import { readRecord, textField } from './support/json.ts'
 import { wait } from './support/net.ts'
 import { chromePath, repo } from './support/paths.ts'
 import { browse, type Browse } from './support/page.ts'
-import { SCAN_PREFIX, scanSettings, startRoot } from './support/root.ts'
+import { startRoot } from './support/root.ts'
 import { findRow, labelsAligned, readRows } from './support/checkRows.ts'
 
 const SETUP_TOKEN = 'e2e-setup-token-0123456789abcdef'
@@ -36,9 +36,8 @@ const firstLine = await new Promise<string>((done, fail) => {
 })
 const fake = JSON.parse(firstLine) as Fake
 const root = await startRoot({
-  envLines: [`ROOT_SETUP_TOKEN=${SETUP_TOKEN}`, ...scanSettings().envLines],
+  envLines: [`ROOT_SETUP_TOKEN=${SETUP_TOKEN}`],
   args: ['--remote-allow-loopback', 'yes', '--remote-engine', 'simulated', '--remote-tries', '30'],
-  processEnv: scanSettings().processEnv,
 })
 const cookie = await createAdmin(root.base, SETUP_TOKEN)
 const publicKey = textField(await readRecord(await fetch(`${root.base}/api/remote/key`, { headers: { Cookie: cookie } }), 'the parent key'), 'public_key', 'the parent key')
@@ -63,7 +62,7 @@ async function waitForState(b: Browse, id: string, state: string): Promise<void>
   await b.until((selector, wanted) => document.querySelector(selector)?.getAttribute('data-state') === wanted, { timeout: INSTALL_WAIT_MS }, `${ROW}[data-check=${id}]`, state)
 }
 
-/** Sign in, Find machines, Add on a row, then the address of the pretend computer, its host key, and the key login: the path to the Check step. */
+/** Sign in, Find machines, Add by address, then the pretend computer's address, its host key and the key login: the path to the Check step. */
 async function reachTheCheck(b: Browse, first: boolean): Promise<void> {
   if (first) {
     await b.page.goto(root.base, { waitUntil: 'networkidle0' })
@@ -73,11 +72,8 @@ async function reachTheCheck(b: Browse, first: boolean): Promise<void> {
     await b.until(() => document.body.innerText.includes('No machines yet'), { timeout: SHORT_WAIT_MS })
     await b.openMachinesMenu()
     await b.page.click('aside.side a[href="#/machines/find"]')
-    await b.until(() => document.body.innerText.includes('Looks at'), { timeout: SHORT_WAIT_MS })
-    await b.click('Scan now')
-    const addButton = `button[aria-label="Add ${SCAN_PREFIX}.40"]`
-    await b.page.waitForSelector(addButton, { timeout: STEP_WAIT_MS })
-    await b.page.click(addButton)
+    await b.until(() => document.body.innerText.includes('Add by address'), { timeout: SHORT_WAIT_MS })
+    await b.click('Add by address')
     await b.page.waitForSelector('dialog[open] #connect-host')
   }
   await b.type('#connect-host', '127.0.0.1')

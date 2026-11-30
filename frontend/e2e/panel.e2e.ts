@@ -13,7 +13,6 @@ import { firstRun } from './panel/first-run.ts'
 import { hostileTextIsShownAsText, machinesList, overviewAndSidebar, removeAMachine, signInWithAWrongThenTheRightPassword } from './panel/machines.ts'
 import { CANCELLED_ON_PURPOSE, loadingThenErrorScreens, notFoundScreens } from './panel/owls.ts'
 import { hostilePageNotFound, pageNotFoundScreen } from './panel/notfound.ts'
-import { scanScenario } from './panel/scan.ts'
 import { seed, startWorld, stopWorld } from './panel/world.ts'
 import { workloadScenario } from './panel/workloads.ts'
 
@@ -42,7 +41,6 @@ try {
   await removeAMachine(b)
   await workloadScenario(b, world)
   await bundleScenario(b, world)
-  await scanScenario(b)
   await notFoundScreens(b)
   await loadingThenErrorScreens(b)
   await pageNotFoundScreen(b, 'page-not-found.png')

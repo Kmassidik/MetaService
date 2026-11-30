@@ -5,7 +5,7 @@
   import MachineList from '../components/MachineList.svelte'
   import { queryMachines } from '../lib/machineQuery.ts'
   import MachineCanvas from '../components/MachineCanvas.svelte'
-  import ScanView from '../components/ScanView.svelte'
+  import AddByAddress from '../components/AddByAddress.svelte'
   import type { Machine, RemoteMachineInfo } from '../lib/types.ts'
 
   let { machines, remotes, now, pinned, banner, onAdd, onConnect, onRemove, onRename, onChanged, onCheck, view }: { machines: Machine[]; remotes: RemoteMachineInfo[]; now: number; pinned: string | null | undefined; banner: string; onAdd: () => void; onConnect: (host?: string) => void; onRemove: (machine: Machine) => void; onRename: (machine: Machine) => void; onChanged: () => void; onCheck: (machine: Machine) => void; view: 'list' | 'find' } = $props()
@@ -58,7 +58,7 @@
 </div>
 {#if banner}<p class="banner" role="status">{banner}</p>{/if}
 {#if view === 'find'}
-  <div class="body"><ScanView {machines} {onConnect} /></div>
+  <div class="body"><AddByAddress onConnect={onConnect} /></div>
 {:else if mode === 'map'}
   <MachineCanvas machines={filtered} hub="macminiruvio" bind:query />
 {:else}

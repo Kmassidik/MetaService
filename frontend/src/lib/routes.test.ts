@@ -16,7 +16,7 @@ test('each address leads to its page', () => {
 
 test('older addresses still lead to their new pages', () => {
   expect(['/mcp'].map(pageFor)).toEqual(['mcp'])
-  expect(['/deployments', '/scan', '/activity', '/bundle', '/ai'].map(pageFor)).toEqual(['machines', 'machines', 'health', 'mcp', 'mcp'])
+  expect(['/deployments', '/activity', '/bundle', '/ai'].map(pageFor)).toEqual(['machines', 'health', 'mcp', 'mcp'])
 })
 
 test('the empty address is Overview, and the pages with a detail or a window still lead to their page', () => {

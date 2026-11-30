@@ -26,7 +26,7 @@ import { parseLatency, type Latency, type LatencyRange } from './latencyParse.ts
 import { parseNetSeries, type NetSeries, type NetSeriesRange } from './netSeriesParse.ts'
 import { parseUsage, parseUsageDaily, type DayCount, type UsageDay, type UsageRange, type UsageReply } from './usageParse.ts'
 import { parseTicket } from './terminal.ts'
-import type { AuthStatus, BundleOverview, Command, ExternalServiceAction, ExternalServicesReply, HelperUpdateResult, InstallJob, Machine, MachineSettingsPatch, MachineStatsReply, MachineStorageReply, PlanPreview, StatsHistoryReply, ProbeResult, RefusalNumbers, RemoteMachineInfo, SandboxKey, SandboxKeyMade, SandboxLive, SandboxUsageReply, Scan, ScanSetup, Session, SshKeyList, VerifyResult, WorkloadAction } from './types.ts'
+import type { AuthStatus, BundleOverview, Command, ExternalServiceAction, ExternalServicesReply, HelperUpdateResult, InstallJob, Machine, MachineSettingsPatch, MachineStatsReply, MachineStorageReply, PlanPreview, StatsHistoryReply, ProbeResult, RefusalNumbers, RemoteMachineInfo, SandboxKey, SandboxKeyMade, SandboxLive, SandboxUsageReply, Session, SshKeyList, VerifyResult, WorkloadAction } from './types.ts'
 
 let csrfToken: string | null = null
 
@@ -169,10 +169,6 @@ export const updateHelper = async (id: string): Promise<HelperUpdateResult> => p
 export const updateMachineSettings = (id: string, patch: MachineSettingsPatch) => call<unknown>('PATCH', `/api/machines/${encodeURIComponent(id)}/settings`, patch)
 export const machineLeave = (id: string, sudoPassword: string) => callNoBody('POST', `/api/machines/${encodeURIComponent(id)}/leave`, { sudo_password: sudoPassword }, LONG_REQUEST_TIMEOUT_MS)
 export const removeMachine = (id: string) => callNoBody('DELETE', `/api/machines/${encodeURIComponent(id)}`)
-
-export const scanSetup = () => call<ScanSetup>('GET', '/api/scan/setup')
-export const startScan = () => call<unknown>('POST', '/api/scans')
-export const latestScan = async () => (await call<{ scan: Scan | null }>('GET', '/api/scans/latest')).scan
 
 export const createWorkload = (body: Record<string, unknown>) => call<unknown>('POST', '/api/workloads', body)
 

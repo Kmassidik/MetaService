@@ -4,10 +4,7 @@ import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { freePort, waitForHealth } from './net.ts'
-import { agentBinary, fakesDir, panelDist, rootBinary } from './paths.ts'
-
-/** A private network no test machine is on, so the scan of it never depends on the computer that runs the tests. */
-export const SCAN_PREFIX = '10.231.77'
+import { agentBinary, panelDist, rootBinary } from './paths.ts'
 
 export interface RootOptions {
   /** Lines for the Root's env file, such as `ROOT_SETUP_TOKEN=...`. */
@@ -26,14 +23,6 @@ export interface RunningRoot {
   child: ChildProcess
   dir: string
   envFile: string
-}
-
-/** The settings that make the Find machines scan use the stand-in nmap and arp programs on `SCAN_PREFIX`. */
-export function scanSettings(): { envLines: string[]; processEnv: Record<string, string> } {
-  return {
-    envLines: [`SCAN_SUBNET=${SCAN_PREFIX}.0/24`, `NMAP_PATH=${fakesDir}/fake_nmap.py`, `ARP_PATH=${fakesDir}/fake_arp.py`],
-    processEnv: { FAKE_ARP_PREFIX: SCAN_PREFIX },
-  }
 }
 
 export async function startRoot(options: RootOptions = {}): Promise<RunningRoot> {

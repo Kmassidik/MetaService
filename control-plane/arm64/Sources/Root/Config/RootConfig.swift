@@ -18,16 +18,6 @@ struct RootConfig {
     var databasePath: String
     var uiDirectory = "../../frontend/dist"
     var bundleDirectory: String?
-    var scanSubnet: Subnet?
-    var nmapPath: String?
-    var arpPath = "/usr/sbin/arp"
-    var routePath = "/sbin/route"
-    var digPath = "/usr/bin/dig"
-    var agentPort = 9101
-    var routerURL: String?
-    var routerUser: String?
-    var routerPassword: String?
-    var routerCertSha256: String?
     var setupToken: String?
     /// The MetaService program that is copied to other computers.
     var agentBinary = "../../agent/macos/.build/debug/metaservice-agent"
@@ -167,7 +157,6 @@ enum ConfigLoader {
         }
         config.historyIntervalSeconds = try number(env["HISTORY_INTERVAL_SECONDS"], named: "HISTORY_INTERVAL_SECONDS", in: historyIntervalRange, default: config.historyIntervalSeconds)
         config.securityPollSeconds = try number(env["SECURITY_POLL_SECONDS"], named: "SECURITY_POLL_SECONDS", in: securityPollRange, default: config.securityPollSeconds)
-        try applyScan(env, to: &config)
         try applySandboxes(env, to: &config)
         try applyJoinShare(env, to: &config)
         try applyOffice(env, to: &config)
@@ -223,33 +212,5 @@ enum ConfigLoader {
         guard let text else { return fallback }
         guard let value = Int(text), range.contains(value) else { throw ConfigError(description: "\(name) must be a whole number from \(range.lowerBound) to \(range.upperBound)") }
         return value
-    }
-
-    /// Scan settings. The subnet and the router must be private addresses; an operator can never type a target.
-    static func applyScan(_ env: [String: String], to config: inout RootConfig) throws {
-        if let text = env["SCAN_SUBNET"] {
-            guard let subnet = Subnet(cidr: text), subnet.isPrivate else { throw ConfigError(description: "SCAN_SUBNET must be a private network no wider than /22") }
-            config.scanSubnet = subnet
-        }
-        config.nmapPath = env["NMAP_PATH"]
-        config.arpPath = env["ARP_PATH"] ?? config.arpPath
-        config.routePath = env["ROUTE_PATH"] ?? config.routePath
-        config.digPath = env["DIG_PATH"] ?? config.digPath
-        if let text = env["AGENT_PORT"] {
-            guard let port = Int(text), (1...65535).contains(port) else { throw ConfigError(description: "bad AGENT_PORT") }
-            config.agentPort = port
-        }
-        config.routerUser = env["ROUTER_USER"]
-        config.routerPassword = env["ROUTER_PASSWORD"]
-        config.routerCertSha256 = env["ROUTER_CERT_SHA256"]?.lowercased()
-        config.routerURL = try env["ROUTER_URL"].map(routerHost)
-    }
-
-    /// The router must be a plain IPv4 address (http or https for RouterOS 7, api or api-ssl for the binary API). Whether it sits inside the scan subnet is checked when a scan starts.
-    static func routerHost(_ text: String) throws -> String {
-        guard let url = URL(string: text), ["http", "https", "api", "api-ssl"].contains(url.scheme), let host = url.host, IPv4.isValid(host), url.user == nil else {
-            throw ConfigError(description: "ROUTER_URL must be http, https, api or api-ssl with an IPv4 address and no credentials in it")
-        }
-        return text
     }
 }

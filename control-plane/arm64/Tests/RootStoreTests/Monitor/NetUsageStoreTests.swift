@@ -62,8 +62,8 @@ final class NetUsageStoreTests: XCTestCase {
         XCTAssertEqual(try store.usage(machineId: "b", since: 0, until: 100_000).inBytes, 0)
     }
 
-    func testNetUsageSchemaIsAtVersion33() throws {
-        XCTAssertEqual(Migrations.latest, 35)
-        XCTAssertEqual(try database.query("SELECT MAX(version) AS v FROM schema_version").first?.int("v"), 35)
+    func testNetUsageSchemaIsAtVersion36() throws {
+        XCTAssertEqual(Migrations.latest, 36)
+        XCTAssertEqual(try database.query("SELECT MAX(version) AS v FROM schema_version").first?.int("v"), 36)
     }
 }

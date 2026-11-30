@@ -36,28 +36,27 @@ final class RemoteExtraAddressesTests: XCTestCase {
     }
 
     func testRemoteExtraPublicAddressIsRefusedWithAnEmptyList() {
-        XCTAssertFalse(RemoteTarget.allowed(address: "202.51.196.202", allowLoopback: false, subnet: nil, extra: []))
+        XCTAssertFalse(RemoteTarget.allowed(address: "202.51.196.202", allowLoopback: false, extra: []))
     }
 
     func testRemoteExtraListedPublicAddressIsAllowed() {
         let extra = RemoteExtraAddresses.parse("202.51.196.202")
-        XCTAssertTrue(RemoteTarget.allowed(address: "202.51.196.202", allowLoopback: false, subnet: nil, extra: extra))
+        XCTAssertTrue(RemoteTarget.allowed(address: "202.51.196.202", allowLoopback: false, extra: extra))
     }
 
     func testRemoteExtraADifferentPublicAddressIsStillRefused() {
         let extra = RemoteExtraAddresses.parse("202.51.196.202")
-        XCTAssertFalse(RemoteTarget.allowed(address: "202.51.196.203", allowLoopback: false, subnet: nil, extra: extra))
-        XCTAssertFalse(RemoteTarget.allowed(address: "202.51.196.2", allowLoopback: false, subnet: nil, extra: extra))
+        XCTAssertFalse(RemoteTarget.allowed(address: "202.51.196.203", allowLoopback: false, extra: extra))
+        XCTAssertFalse(RemoteTarget.allowed(address: "202.51.196.2", allowLoopback: false, extra: extra))
     }
 
-    func testRemoteExtraPrivateAddressOutsideTheSubnetIsAllowedOnlyWhenListed() {
-        let subnet = Subnet(cidr: "192.168.100.0/24")
-        XCTAssertFalse(RemoteTarget.allowed(address: "192.168.101.40", allowLoopback: false, subnet: subnet, extra: []))
-        XCTAssertTrue(RemoteTarget.allowed(address: "192.168.101.40", allowLoopback: false, subnet: subnet, extra: ["192.168.101.40"]))
+    func testRemoteExtraPrivateAddressOutsideTheOfficeNetworkIsAllowedOnlyWhenListed() {
+        XCTAssertFalse(RemoteTarget.allowed(address: "192.168.101.40", allowLoopback: false, extra: []))
+        XCTAssertTrue(RemoteTarget.allowed(address: "192.168.101.40", allowLoopback: false, extra: ["192.168.101.40"]))
     }
 
     func testRemoteExtraLoopbackIsStillRefusedWhenListedAndLoopbackIsOff() {
-        XCTAssertFalse(RemoteTarget.allowed(address: "127.0.0.1", allowLoopback: false, subnet: nil, extra: ["127.0.0.1"]))
-        XCTAssertTrue(RemoteTarget.allowed(address: "127.0.0.1", allowLoopback: true, subnet: nil, extra: []))
+        XCTAssertFalse(RemoteTarget.allowed(address: "127.0.0.1", allowLoopback: false, extra: ["127.0.0.1"]))
+        XCTAssertTrue(RemoteTarget.allowed(address: "127.0.0.1", allowLoopback: true, extra: []))
     }
 }

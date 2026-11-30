@@ -7,7 +7,7 @@ import puppeteer from 'puppeteer-core'
 import { createAdmin } from './support/admin.ts'
 import { chromePath, panelDist, screenshotDir } from './support/paths.ts'
 import { browse } from './support/page.ts'
-import { scanSettings, startRoot } from './support/root.ts'
+import { startRoot } from './support/root.ts'
 import { startSshd } from './support/sshd.ts'
 import { startStandIn } from './monitor/stand-in.ts'
 import { resendHeartbeats, stopWorld } from './panel/world.ts'
@@ -22,14 +22,12 @@ if (screenshotDir === undefined) throw new Error('set SHOTS_DIR to the folder fo
 const dir = screenshotDir
 mkdirSync(dir, { recursive: true })
 
-const scan = scanSettings()
+const root = await startRoot({
+  envLines: [`ROOT_SETUP_TOKEN=${SETUP_TOKEN}`],
+  args: ['--remote-allow-loopback', 'yes', '--remote-engine', 'simulated', '--remote-tries', '30'],
+})
 const sshd = await startSshd()
 const standIn = startStandIn(panelDist)
-const root = await startRoot({
-  envLines: [`ROOT_SETUP_TOKEN=${SETUP_TOKEN}`, ...scan.envLines],
-  args: ['--remote-allow-loopback', 'yes', '--remote-engine', 'simulated', '--remote-tries', '30'],
-  processEnv: scan.processEnv,
-})
 const world = worldAround(root)
 const browser = await puppeteer.launch({ executablePath: chromePath, headless: true, args: ['--no-first-run'] })
 try {

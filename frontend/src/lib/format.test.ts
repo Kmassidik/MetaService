@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test'
-import { relativeTime, formatMb, formatGb, osName, archName, usedPercent, nameProblem, machineNameProblem, sourceProblem, sourceName, workloadProblem, workloadBody, commandOutcome, commandName, bundleFlag } from './format.ts'
+import { relativeTime, formatMb, formatGb, osName, archName, usedPercent, nameProblem, machineNameProblem, workloadProblem, workloadBody, commandOutcome, commandName, bundleFlag } from './format.ts'
 import { command } from './testing.ts'
 
 const now = Date.parse('2026-10-09T12:00:00Z')
@@ -64,17 +64,6 @@ test('machineNameProblem refuses what the parent refuses, in plain words', () =>
   for (const name of REFUSED_MACHINE_NAMES) expect(machineNameProblem(name)).not.toBe(null)
   expect(machineNameProblem('a;b')).toBe("Use letters, numbers, spaces and - _ . ( ) ' &, up to 48 characters.")
   expect(machineNameProblem('')).toBe('Give the machine a name.')
-})
-
-test('source messages', () => {
-  expect(sourceProblem('ok')).toBe(null)
-  expect(sourceProblem('refused_401') ?? '').toMatch(/login refused/)
-  expect(sourceProblem('refused_500')).toBe('refused (500)')
-  expect(sourceProblem('missing')).toBe('not installed')
-  expect(sourceProblem('something-new')).toBe('did not run')
-  expect(sourceProblem('0')).toBeNull()
-  expect(sourceProblem('12')).toBeNull()
-  expect(sourceName('agent_probe')).toBe('Agent check')
 })
 
 const good = { name: 'demo', kind: 'vm', cpu: 2, ramGb: 2, diskGb: 20, machine: '' }

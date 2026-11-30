@@ -25,18 +25,16 @@ final class RemoteTargetTests: XCTestCase {
         XCTAssertEqual(try RemoteTarget(host: "10.0.0.5", port: 65535, user: "u").port, 65535)
     }
 
-    func testOnlyPrivateAddressesOnTheParentsNetworkAreAllowed() throws {
-        let subnet = Subnet(cidr: "192.168.100.0/24")
-        XCTAssertTrue(RemoteTarget.allowed(address: "192.168.100.40", allowLoopback: false, subnet: subnet))
-        XCTAssertFalse(RemoteTarget.allowed(address: "192.168.101.40", allowLoopback: false, subnet: subnet), "another network")
-        XCTAssertFalse(RemoteTarget.allowed(address: "8.8.8.8", allowLoopback: false, subnet: subnet))
-        XCTAssertFalse(RemoteTarget.allowed(address: "202.72.223.27", allowLoopback: false, subnet: nil), "a public address, even with no subnet known")
-        XCTAssertTrue(RemoteTarget.allowed(address: "10.1.2.3", allowLoopback: false, subnet: nil))
-        XCTAssertFalse(RemoteTarget.allowed(address: "999.1.1.1", allowLoopback: true, subnet: nil))
+    func testOnlyListedAddressesAreAllowed() throws {
+        XCTAssertFalse(RemoteTarget.allowed(address: "192.168.100.40", allowLoopback: false), "a private address on the office network is not allowed by itself any more")
+        XCTAssertTrue(RemoteTarget.allowed(address: "192.168.100.40", allowLoopback: false, extra: ["192.168.100.40"]))
+        XCTAssertFalse(RemoteTarget.allowed(address: "8.8.8.8", allowLoopback: false))
+        XCTAssertTrue(RemoteTarget.allowed(address: "202.51.196.202", allowLoopback: false, extra: ["202.51.196.202"]))
+        XCTAssertFalse(RemoteTarget.allowed(address: "999.1.1.1", allowLoopback: true))
     }
 
     func testLoopbackIsAllowedOnlyWhenTurnedOn() {
-        XCTAssertFalse(RemoteTarget.allowed(address: "127.0.0.1", allowLoopback: false, subnet: nil))
-        XCTAssertTrue(RemoteTarget.allowed(address: "127.0.0.1", allowLoopback: true, subnet: nil))
+        XCTAssertFalse(RemoteTarget.allowed(address: "127.0.0.1", allowLoopback: false))
+        XCTAssertTrue(RemoteTarget.allowed(address: "127.0.0.1", allowLoopback: true))
     }
 }

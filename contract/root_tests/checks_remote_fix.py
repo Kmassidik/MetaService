@@ -7,7 +7,7 @@ from contextlib import contextmanager
 
 from contract.root_tests.fakes.safe_agent import safe_agent
 from contract.root_tests.checks_remote import authorize_parent, rows, verify_body
-from contract.root_tests.checks_scan import Skip
+from contract.root_tests.skip import Skip
 from contract.root_tests.fakes.fake_linux import FakeLinux, PASSWORD
 from contract.root_tests.fakes.loopback_ssh import available
 from contract.root_tests.support import Browser, RunningRoot, expect

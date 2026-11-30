@@ -46,9 +46,9 @@ final class LatencyStoreTests: XCTestCase {
         XCTAssertEqual(try store.samples(machineId: "a", since: 0), [sample("a", 100, 9)])
     }
 
-    func testTheSchemaIsAtVersion32() throws {
-        XCTAssertEqual(Migrations.latest, 35)
-        XCTAssertEqual(try database.query("SELECT MAX(version) AS v FROM schema_version").first?.int("v"), 35)
+    func testTheSchemaIsAtVersion36() throws {
+        XCTAssertEqual(Migrations.latest, 36)
+        XCTAssertEqual(try database.query("SELECT MAX(version) AS v FROM schema_version").first?.int("v"), 36)
     }
 
     /// One pass of the prober: every machine gets one sample at the same time, and the store keeps them.

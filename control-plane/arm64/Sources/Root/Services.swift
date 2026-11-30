@@ -9,8 +9,6 @@ struct Services {
     let machines: MachineStore
     let enrollments: EnrollmentStore
     let audit: AuditStore
-    let scans: ScanStore
-    let scanService: ScanService
     let secrets: SecretBox
     let commands: CommandStore
     let workloads: WorkloadService
@@ -68,8 +66,6 @@ struct Services {
         audit = AuditStore(database)
         admin = AdminStore(database)
         sessions = SessionStore(database)
-        scans = ScanStore(database)
-        scanService = ScanService(config: config, clock: clock, store: scans, audit: audit)
         throttle = Throttle(clock: clock)
         self.secrets = secrets
         commands = CommandStore(database)

@@ -1,5 +1,5 @@
-// End-to-end test of Add a machine (a computer found on the network, then looked at, installed over SSH, watched, and removed) in a real browser against a real Root
-// and a real OpenSSH server on loopback. The way in is Find machines: scan, then Add on a row. There is no other button.
+// End-to-end test of Add a machine (a computer added by its address, then looked at, installed over SSH, watched, and removed) in a real browser against a real Root
+// and a real OpenSSH server on loopback. The way in is Find machines: Add by address. There is no other button.
 // Needs: the Root build and the macOS Agent build (`swift build`), Google Chrome (or CHROME_PATH), /usr/sbin/sshd, and `bun install` in frontend/. Run: bun e2e/connect.e2e.ts
 import { appendFileSync, existsSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir, userInfo } from 'node:os'
@@ -12,7 +12,7 @@ import { freePort } from './support/net.ts'
 import { owlAbsent, owlShown } from './support/owls.ts'
 import { chromePath } from './support/paths.ts'
 import { browse, type Browse } from './support/page.ts'
-import { SCAN_PREFIX, scanSettings, startRoot } from './support/root.ts'
+import { startRoot } from './support/root.ts'
 import { startSshd } from './support/sshd.ts'
 import { findRow, labelsAligned, readRows } from './support/checkRows.ts'
 import { expandAll } from './machine/environment.ts'
@@ -23,7 +23,6 @@ const SETUP_TOKEN = 'e2e-setup-token-0123456789abcdef'
 const KEY_LINE = 'dialog[open] [aria-label="Command that lets MetaService in"]'
 const NO_SSH_PORT = '1'
 const NAME = 'e2e-remote'
-const FOUND_ADDRESS = `${SCAN_PREFIX}.40`
 const SHORT_WAIT_MS = 10000
 const STEP_WAIT_MS = 20000
 const INSTALL_WAIT_MS = 120000
@@ -34,9 +33,8 @@ const ALL_INSTALL_STEPS = 9
 
 const sshd = await startSshd()
 const root = await startRoot({
-  envLines: [`ROOT_SETUP_TOKEN=${SETUP_TOKEN}`, ...scanSettings().envLines],
+  envLines: [`ROOT_SETUP_TOKEN=${SETUP_TOKEN}`],
   args: ['--remote-allow-loopback', 'yes', '--remote-engine', 'simulated', '--remote-tries', '30'],
-  processEnv: scanSettings().processEnv,
 })
 /** The admin is made through the API, so the page only has to sign in. The parent's key is read now and allowed on the test server later, in the middle of the test. */
 const cookie = await createAdmin(root.base, SETUP_TOKEN)
@@ -55,20 +53,15 @@ async function signInOnThePage(b: Browse): Promise<void> {
   await b.until(() => document.body.innerText.includes('No machines yet'), { timeout: SHORT_WAIT_MS })
 }
 
-/** The one way in: Find machines, Scan now, then Add on a row. The dialog opens with that row's address filled in. */
+/** The one way in: Find machines, Add by address, then the address is filled in on step 1 of the dialog. */
 async function startFromFindMachines(b: Browse): Promise<void> {
   await b.openMachinesMenu()
   await b.page.click('aside.side a[href="#/machines/find"]')
-  await b.until(() => document.body.innerText.includes('Looks at'), { timeout: SHORT_WAIT_MS })
-  await b.click('Scan now')
-  const addButton = `button[aria-label="Add ${FOUND_ADDRESS}"]`
-  await b.page.waitForSelector(addButton, { timeout: STEP_WAIT_MS })
-  check('Find machines lists the computers it found, each with an Add button', (await b.page.$$('button[aria-label^="Add "]')).length >= 1)
-  await b.shot('connect-find.png')
-  await b.page.click(addButton)
+  await b.until(() => document.body.innerText.includes('Add by address'), { timeout: SHORT_WAIT_MS })
+  await b.click('Add by address')
   await b.page.waitForSelector('dialog[open] #connect-host')
   const filledIn = await b.run(() => document.querySelector<HTMLInputElement>('dialog[open] #connect-host')?.value ?? '')
-  check('Add opens the Add a machine dialog on step 1 with the row\'s address filled in', /Add a machine/.test(await b.dialogText()) && filledIn === FOUND_ADDRESS, filledIn)
+  check('Add by address opens the Add a machine dialog on step 1 with the address empty', /Add a machine/.test(await b.dialogText()) && filledIn === '', filledIn)
 }
 
 async function stepOneChecks(b: Browse): Promise<void> {

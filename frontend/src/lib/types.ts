@@ -359,28 +359,6 @@ export interface UsageRow {
   completion_tokens: number
 }
 
-/** A computer found on the network by Find machines. */
-export interface Device {
-  id: string
-  hostname?: string | null
-  ip: string
-  mac?: string | null
-  vendor?: string | null
-  seen_by?: string[]
-  agent_port_open?: boolean
-  machine?: string | null
-}
-
-export type ScanSourceResult = string
-
-export interface Scan {
-  id: string
-  state: string
-  finished_at?: string | null
-  results: Device[]
-  sources: Record<string, ScanSourceResult>
-}
-
 export interface Requirement {
   id: string
   label: string
@@ -454,17 +432,6 @@ export interface AuthStatus {
 export interface Session {
   username: string
   csrf_token: string
-}
-
-/** What the Find machines page needs to know before a scan. */
-export interface ScanSetup {
-  subnet?: string | null
-  router_configured: boolean
-  nmap_available: boolean
-  /** The router's address when it is on the scanned network; it is not a machine to add. */
-  gateway?: string | null
-  /** This computer's own addresses on the scanned network; it runs MetaService, so it is not a machine to add. */
-  own_addresses?: string[]
 }
 
 /** A number typed into a form: a number, the text of one, or empty. */

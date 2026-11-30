@@ -17,9 +17,9 @@ final class OfficeMinuteStoreTests: XCTestCase {
         OfficeMinute(wanIndex: wan, minute: index, inBytes: inBytes, outBytes: outBytes, inPeakBps: inPeak, outPeakBps: outPeak, samples: samples)
     }
 
-    func testOfficeSchemaIsAtVersion34() throws {
-        XCTAssertEqual(Migrations.latest, 35)
-        XCTAssertEqual(try database.query("SELECT MAX(version) AS v FROM schema_version").first?.int("v"), 35)
+    func testOfficeSchemaIsAtVersion36() throws {
+        XCTAssertEqual(Migrations.latest, 36)
+        XCTAssertEqual(try database.query("SELECT MAX(version) AS v FROM schema_version").first?.int("v"), 36)
     }
 
     func testOfficeAWrittenAgainMinuteAddsBytesAndKeepsTheHigherPeak() throws {

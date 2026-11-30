@@ -40,17 +40,17 @@ final class RemoteSsh: @unchecked Sendable {
 
     func allowedAddress(_ target: RemoteTarget) throws -> String {
         guard let address = HostResolver.ipv4(target.host) else { throw RemoteFailure.unreachable }
-        guard RemoteTarget.allowed(address: address, allowLoopback: parts.config.remoteAllowLoopback, subnet: parts.config.scanSubnet, extra: parts.config.remoteExtraAddresses) else { throw RemoteFailure.notAllowed }
+        guard RemoteTarget.allowed(address: address, allowLoopback: parts.config.remoteAllowLoopback, extra: parts.config.remoteExtraAddresses) else { throw RemoteFailure.notAllowed }
         return address
     }
 
     /// Where an Agent on another computer finds the parent: its own loopback, through the SSH connection (see ParentUrl).
     var parentURL: String { ParentUrl.make(port: parts.config.agentListenPort) }
 
-    func reversePort(for address: String) -> Int? { ParentUrl.reversePort(listenPort: parts.config.agentListenPort, target: address, ownAddresses: SubnetDetector.localAddresses()) }
+    func reversePort(for address: String) -> Int? { ParentUrl.reversePort(listenPort: parts.config.agentListenPort, target: address, ownAddresses: LocalAddresses.all()) }
 
     /// The address an Agent's first call will come from, or nil when it comes through a return path (see ParentUrl).
-    func arrivalAddress(for address: String) -> String? { ParentUrl.arrivalAddress(target: address, ownAddresses: SubnetDetector.localAddresses()) }
+    func arrivalAddress(for address: String) -> String? { ParentUrl.arrivalAddress(target: address, ownAddresses: LocalAddresses.all()) }
 
     /// A few logins a minute on one computer: more would look like an attack on the network.
     func allowTry(_ target: RemoteTarget) throws {
