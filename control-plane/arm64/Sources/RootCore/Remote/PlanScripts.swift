@@ -142,8 +142,13 @@ public enum PlanScripts {
     private static func keyCommands(_ path: String, _ line: String) throws -> [String] {
         guard !line.contains("\n"), !line.contains(heredocEnd) else { throw PlanScriptError.unsafeContent }
         let folder = (path as NSString).deletingLastPathComponent
+        // The marker is the key line's last field (see keyLine: "... <key> metaservice-<name>").
+        let marker = line.split(separator: " ").last.map(String.init) ?? ""
+        // Idempotent: replace any previous line carrying this machine's marker, then append the current one.
+        // A blind append would stack a second line on re-install, and a stale one could point at a dead port.
         return ["[ -d \(Shell.quote(folder)) ] || mkdir -m 700 -- \(Shell.quote(folder))",
                 "[ -e \(Shell.quote(path)) ] || { : > \(Shell.quote(path)); chmod 600 \(Shell.quote(path)); }",
+                "if [ -f \(Shell.quote(path)) ]; then grep -vF \(Shell.quote(marker)) \(Shell.quote(path)) > \(Shell.quote(path + ".ms-tmp")) || true; cat \(Shell.quote(path + ".ms-tmp")) > \(Shell.quote(path)); rm -f \(Shell.quote(path + ".ms-tmp")); fi",
                 "if [ -s \(Shell.quote(path)) ] && [ \"$(tail -c 1 \(Shell.quote(path)) | wc -l)\" -eq 0 ]; then echo >> \(Shell.quote(path)); fi",
                 "printf '%s\\n' \(Shell.quote(line)) >> \(Shell.quote(path))"]
     }
