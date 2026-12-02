@@ -1,9 +1,9 @@
 import { test, expect } from 'bun:test'
 import { DEFAULT_TAB, machineTabs, nextTab, pollsLive, tabFromName } from './machineTabs.ts'
 
-test('the tabs are Live, Power, Network, Compute, Storage, Environment, Activity, in that order', () => {
-  expect(machineTabs().map((tab) => tab.label)).toEqual(['Live', 'Power', 'Network', 'Compute', 'Storage', 'Environment', 'Activity'])
-  expect(machineTabs().map((tab) => tab.id)).toEqual(['live', 'power', 'network', 'vms', 'storage', 'environment', 'activity'])
+test('the tabs are Live, Power, Network, Compute, Rendering, Storage, Environment, Activity, in that order', () => {
+  expect(machineTabs().map((tab) => tab.label)).toEqual(['Live', 'Power', 'Network', 'Compute', 'Rendering', 'Storage', 'Environment', 'Activity'])
+  expect(machineTabs().map((tab) => tab.id)).toEqual(['live', 'power', 'network', 'vms', 'rendering', 'storage', 'environment', 'activity'])
 })
 
 test('the Power tab is found by its name, and its arrow keys sit next to Live and Network', () => {
@@ -19,6 +19,7 @@ test('old tab names land on a sensible new tab, in any letter case', () => {
   expect(tabFromName('Deployments')).toBe('vms')
   expect(tabFromName('vms')).toBe('vms')
   expect(tabFromName('compute')).toBe('vms')
+  expect(tabFromName('render')).toBe('rendering')
   expect(tabFromName('ACTIVITY')).toBe('activity')
   expect(tabFromName('live')).toBe('live')
   expect(tabFromName('Storage')).toBe('storage')

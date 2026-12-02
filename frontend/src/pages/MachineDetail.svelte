@@ -9,6 +9,7 @@
   import EnvironmentTab from '../components/environment/EnvironmentTab.svelte'
   import MachineAlerts from '../components/environment/MachineAlerts.svelte'
   import Monitor from '../components/monitor/Monitor.svelte'
+  import RenderTab from '../components/monitor/RenderTab.svelte'
   import NetworkTab from '../components/monitor/NetworkTab.svelte'
   import PowerTab from '../components/power/PowerTab.svelte'
   import PendingVms from '../components/vms/PendingVms.svelte'
@@ -123,6 +124,9 @@
     {#if tab === 'vms'}
       <DeploymentsView {machine} {commands} {pinned} making={making.length} onCreate={() => onCreate(machine)} {onAct} {onDelete} {onOpenChat} {onInstall} />
     {/if}
+  </div>
+  <div class="tabbody" role="tabpanel" id={panelId('rendering')} aria-labelledby={tabId('rendering')} hidden={tab !== 'rendering'}>
+    {#if tab === 'rendering'}{#key machine.id}<RenderTab {machine} />{/key}{/if}
   </div>
   <div class="tabbody" role="tabpanel" id={panelId('storage')} aria-labelledby={tabId('storage')} hidden={tab !== 'storage'}>
     {#if tab === 'storage'}
