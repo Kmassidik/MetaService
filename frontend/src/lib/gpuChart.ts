@@ -7,6 +7,8 @@ import { formatBytes } from './stats.ts'
 import type { StatsGpu } from './types.ts'
 
 const TICK_COUNT = 4
+/** Percent charts take more, smaller steps so every tick label is a whole number (2.5-step ticks round to "3%" and "8%"). */
+const USE_TICK_COUNT = 5
 const USE_FLOOR_PERCENT = 10
 const TEMPERATURE_FLOOR_CELSIUS = 60
 const POWER_FLOOR_WATTS = 50
@@ -64,15 +66,15 @@ function lines(points: readonly LivePoint[], infos: readonly GpuInfo[], pick: Pi
 
 const topOf = (spec: readonly SeriesSpec[]): number => Math.max(0, ...spec.flatMap((one) => one.values.filter((value): value is number => value !== null)))
 
-function fitted(points: readonly LivePoint[], series: SeriesSpec[], floor: number, axisLabel: (value: number) => string): ChartModel | null {
+function fitted(points: readonly LivePoint[], series: SeriesSpec[], floor: number, axisLabel: (value: number) => string, tickCount: number = TICK_COUNT): ChartModel | null {
   if (series.length === 0) return null
-  const ticks = niceTicks(Math.max(floor, topOf(series)), TICK_COUNT)
+  const ticks = niceTicks(Math.max(floor, topOf(series)), tickCount)
   return { times: points.map((point) => point.t), series, stacked: false, ceiling: ticks[ticks.length - 1] ?? floor, ticks, axisLabel }
 }
 
 /** Use of each GPU, in percent. */
 export function gpuUseChart(points: readonly LivePoint[], infos: readonly GpuInfo[]): ChartModel | null {
-  return fitted(points, lines(points, infos, (gpu) => gpu.use, percent), USE_FLOOR_PERCENT, wholePercent)
+  return fitted(points, lines(points, infos, (gpu) => gpu.use, percent), USE_FLOOR_PERCENT, wholePercent, USE_TICK_COUNT)
 }
 
 /** Memory in use per GPU. The axis ends at the biggest known total, or fits what was seen when no total is known. */
