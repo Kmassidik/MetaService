@@ -15,6 +15,29 @@ public struct MemoryReading: Equatable {
     }
 }
 
+/// Kernel page counters of one Darwin memory reading (page counts, not bytes).
+public struct PageCounters: Equatable {
+    public let free, inactive, speculative, purgeable, external: UInt64
+    public init(free: UInt64, inactive: UInt64, speculative: UInt64, purgeable: UInt64, external: UInt64) {
+        self.free = free; self.inactive = inactive; self.speculative = speculative
+        self.purgeable = purgeable; self.external = external
+    }
+}
+
+public enum MemoryCalc {
+    /// Used = what the system cannot give back on demand. Inactive, speculative, purgeable and
+    /// external (file cache) pages are all reclaimable, so they are cached, not used. This matches
+    /// Activity Monitor's "Memory Used" much closer than total - free - external alone, which
+    /// counted 5.7 GB of inactive pages as used on a real 16 GB machine (bug found 2026-12-03).
+    public static func reading(totalBytes: UInt64, pageCounters: PageCounters, page: UInt64, swapTotal: UInt64, swapUsed: UInt64) -> MemoryReading {
+        let reclaimable = (pageCounters.inactive + pageCounters.speculative + pageCounters.purgeable + pageCounters.external) * page
+        let freeBytes = min(totalBytes, pageCounters.free * page)
+        let cachedBytes = min(totalBytes - freeBytes, reclaimable)
+        return MemoryReading(totalBytes: totalBytes, usedBytes: totalBytes - freeBytes - cachedBytes,
+                             cachedBytes: cachedBytes, freeBytes: freeBytes, swapTotalBytes: swapTotal, swapUsedBytes: swapUsed)
+    }
+}
+
 public struct DiskReading: Equatable {
     public let mount, name, fs: String
     public let totalBytes, freeBytes: UInt64
