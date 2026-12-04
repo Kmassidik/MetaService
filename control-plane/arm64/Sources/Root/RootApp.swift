@@ -22,6 +22,7 @@ func buildOperatorApplication(services: Services) -> some ApplicationProtocol {
     RemoteInstallRoutes(services: services, guards: guards).register(on: router.group())
     TerminalRoutes(services: services, guards: guards).register(on: router.group())
     SshKeyRoutes(services: services, guards: guards).register(on: router.group())
+    SshIdentityRoutes(services: services, guards: guards).register(on: router.group())
     AppRoutes(services: services, guards: guards).register(on: router.group())
     StatsRoutes(services: services, guards: guards).register(on: router.group())
     LatencyRoutes(services: services, guards: guards).register(on: router.group())

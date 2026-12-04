@@ -19,6 +19,16 @@ paths:
       responses:
         '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Health' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/ssh-identities:
+    get:
+      summary: >
+        The SSH key identities of the helper user (read only): for every line of `~/.ssh/authorized_keys`
+        the key type and the comment (usually a name or email), and how many keys there are. The key
+        material (the blob) is never in the answer. Optional, added without a version change (a helper
+        without it answers 404 and the panel simply shows no keys).
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/SshIdentities' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /v1/facts:
     get:
       summary: What this machine is and how much room it has
@@ -1555,6 +1565,22 @@ components:
         agent_version: { $ref: '#/components/schemas/ReportedVersion' }
         contract_version: { type: string }
         bundle_version: { type: string, nullable: true }
+    SshIdentities:
+      type: object
+      required: [identities, count, path]
+      additionalProperties: false
+      properties:
+        identities:
+          type: array
+          items:
+            type: object
+            required: [comment, type]
+            additionalProperties: false
+            properties:
+              comment: { type: string, description: Everything after the key blob, trimmed; an empty string when the key has no comment. }
+              type: { type: string, description: 'The first field of the line, for example ssh-ed25519 or ssh-rsa.' }
+        count: { type: integer, minimum: 0 }
+        path: { type: string, description: The authorized_keys file the identities were read from. }
     Facts:
       type: object
       required: [os, arch, cpu_cores, ram_total_mb, disk_total_gb, free_ram_mb, free_disk_gb, gpu, capabilities, agent_version, engine]

@@ -9,6 +9,7 @@ import { parseMachineImages, type MachineImages } from './images.ts'
 import { UnreadableAnswer } from './unreadable.ts'
 import { LONG_REQUEST_TIMEOUT_MS, REQUEST_TIMEOUT_MS, TIMEOUT_MESSAGE } from './timeouts.ts'
 import { parseSshKeyList } from './sshKeys.ts'
+import { parseSshIdentities, type SshIdentitiesAnswer } from './sshIdentities.ts'
 import { statsPath } from './stats.ts'
 import { parseStatsReply } from './statsParse.ts'
 import { parseStorageReply } from './storageParse.ts'
@@ -213,6 +214,11 @@ export const addSshKey = (machine: string, workload: string, publicKey: string) 
 /** Asks the helper to set SSH up inside the VM again after it failed. Answers at once with the list; the setup keeps going on the machine. */
 export const retrySshSetup = (machine: string, workload: string) => sshKeyAnswer('POST', `${sshKeysPath(machine, workload)}/retry`)
 export const removeSshKey = (machine: string, workload: string, keyId: string) => sshKeyAnswer('DELETE', `${sshKeysPath(machine, workload)}/${encodeURIComponent(keyId)}`)
+
+/** The SSH keys stored on the machine's own host account: names and types only, never key material. An answer in another shape is an error, not an empty list. */
+export async function sshIdentities(machine: string): Promise<SshIdentitiesAnswer> {
+  return parseSshIdentities(await call<unknown>('GET', `/api/machines/${encodeURIComponent(machine)}/ssh-identities`))
+}
 
 /** The numbers behind a refusal, when the Root gave them. */
 export function refusalText(error: ApiError): string {

@@ -3,6 +3,7 @@
   import { untrack } from 'svelte'
   import CollapsibleSection from './CollapsibleSection.svelte'
   import MachineFacts from './MachineFacts.svelte'
+  import SshKeysSection from './SshKeysSection.svelte'
   import SoftwareSection from './SoftwareSection.svelte'
   import RuvioSection from './RuvioSection.svelte'
   import LimitsSection from './LimitsSection.svelte'
@@ -151,6 +152,7 @@
   <div class="rows">
     <CollapsibleSection id="machine" title="This machine" summary={machineSummary(full)} bind:open={opened.machine}>
       <MachineFacts {machine} {now} />
+      <SshKeysSection machineId={machine.id} online={machine.state !== 'offline'} />
     </CollapsibleSection>
     <CollapsibleSection id="software" title="Software" summary={loaded ? softwareSummary(helper.status) : LOADING_SUMMARY} bind:open={opened.software}>
       {#if loaded}

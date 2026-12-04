@@ -79,6 +79,7 @@ pub fn router(app: Arc<App>) -> Router {
     Router::new()
         .route("/v1/health", get(health))
         .route("/v1/facts", get(facts))
+        .route("/v1/ssh-identities", get(ssh_identities))
         .route("/v1/stats", get(stats))
         .route("/v1/security/events", get(crate::security::events))
         .route("/v1/storage", get(storage))
@@ -233,6 +234,17 @@ async fn health(State(app): State<Arc<App>>) -> Response {
 
 async fn facts(State(app): State<Arc<App>>) -> Response {
     app.service.facts().await.map(ok).unwrap_or_else(failure)
+}
+
+/// The SSH key identities of this helper's user: only key types and comments, never the key material. Reading the file blocks, so it runs off the async threads.
+async fn ssh_identities() -> Response {
+    match tokio::task::spawn_blocking(|| crate::ssh_identities::read(&crate::ssh_identities::authorized_keys_path())).await {
+        Ok(answer) => ok(answer),
+        Err(cause) => {
+            eprintln!("ssh-identities failed: {cause}");
+            error(StatusCode::INTERNAL_SERVER_ERROR, "internal", "internal error")
+        }
+    }
 }
 
 /// The machine's real state now. Reading files and running `nvidia-smi` blocks, so it runs off the async threads.

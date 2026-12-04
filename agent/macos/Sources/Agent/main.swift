@@ -112,6 +112,7 @@ func runAgent(_ config: AgentConfig) async throws {
     SelfUpdateRoutes(update: SelfUpdate(stateDirectory: config.stateDirectory, root: root, machineToken: machineToken, ownPath: Bundle.main.executablePath ?? CommandLine.arguments[0], currentBuild: AgentBuild.ofRunningProgram())).register(on: router)
     ImagesRoutes().register(on: router)
     SecurityRoutes(service: SecurityHost.makeService()).register(on: router)
+    SshIdentitiesRoutes(reader: SshIdentitiesReader()).register(on: router)
     let terminal = TerminalRoutes(service: service, consoles: service.consoles, token: commandToken)
     terminal.registerPlain(on: router)
     if let root, let machineToken {
