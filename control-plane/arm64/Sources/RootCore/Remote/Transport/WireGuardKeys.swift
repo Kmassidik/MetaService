@@ -1,4 +1,8 @@
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
 import Foundation
 
 /// A WireGuard key pair, in the text form `wg` and the config files use (base64 of the 32 raw bytes).

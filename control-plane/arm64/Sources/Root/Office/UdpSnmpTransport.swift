@@ -22,7 +22,7 @@ public struct UdpSnmpTransport: SnmpTransport {
 
     /// Sends `request` and returns the first datagram that comes back within `timeout` seconds.
     public func exchange(_ request: [UInt8], timeout: TimeInterval) async throws -> [UInt8] {
-        let descriptor = socket(AF_INET, SOCK_DGRAM, 0)
+        let descriptor = socket(AF_INET, Int32(SOCK_DGRAM.rawValue), 0)
         guard descriptor >= 0 else {
             throw SnmpError.transportFailed("socket")
         }
@@ -36,7 +36,9 @@ public struct UdpSnmpTransport: SnmpTransport {
     /// Points the socket at the agent. A connected UDP socket only accepts datagrams from that agent.
     private func connectSocket(_ descriptor: Int32) throws {
         var target = sockaddr_in()
+        #if canImport(Darwin)
         target.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        #endif
         target.sin_family = sa_family_t(AF_INET)
         target.sin_port = UdpSnmpTransport.snmpPort.bigEndian
         target.sin_addr = in_addr(s_addr: agentAddress)

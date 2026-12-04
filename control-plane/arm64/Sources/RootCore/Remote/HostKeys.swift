@@ -1,4 +1,8 @@
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
 import Foundation
 
 /// The SSH host key of a computer, as the operator sees and confirms it before the first login. Pure text handling: the programs that

@@ -1,6 +1,9 @@
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
 import Foundation
-import Security
 
 /// Random tokens, their hashes, and a timing-safe comparison. Only hashes are ever stored.
 public enum Tokens {
@@ -8,8 +11,7 @@ public enum Tokens {
 
     public static func random(bytes: Int = defaultBytes) -> String {
         var buffer = [UInt8](repeating: 0, count: bytes)
-        let status = SecRandomCopyBytes(kSecRandomDefault, bytes, &buffer)
-        precondition(status == errSecSuccess, "the system random source failed")
+        RandomBytes.fill(&buffer)
         return base64url(Data(buffer))
     }
 

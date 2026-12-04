@@ -1,4 +1,8 @@
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
 import Foundation
 
 /// The build (SHA-256, lowercase hex) of the helper programs the parent can install. A program is read again only when its size or its modified time changed.

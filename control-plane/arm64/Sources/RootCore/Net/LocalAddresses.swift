@@ -1,4 +1,8 @@
+#if canImport(Darwin)
 import Darwin
+#else
+import Glibc
+#endif
 import Foundation
 
 /// Every IPv4 address this machine has on an interface that is up (loopback left out), as text like `192.168.0.40`.
@@ -12,8 +16,8 @@ public enum LocalAddresses {
     }
 
     private static func address(of entry: ifaddrs) -> String? {
-        let flags = Int32(entry.ifa_flags)
-        guard flags & IFF_UP != 0, flags & IFF_LOOPBACK == 0, let address = entry.ifa_addr, address.pointee.sa_family == UInt8(AF_INET) else { return nil }
+        let flags = Int(entry.ifa_flags)
+        guard flags & Int(IFF_UP) != 0, flags & Int(IFF_LOOPBACK) == 0, let address = entry.ifa_addr, address.pointee.sa_family == UInt8(AF_INET) else { return nil }
         let ip = address.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { UInt32(bigEndian: $0.pointee.sin_addr.s_addr) }
         return String(format: "%d.%d.%d.%d", (ip >> 24) & 255, (ip >> 16) & 255, (ip >> 8) & 255, ip & 255)
     }

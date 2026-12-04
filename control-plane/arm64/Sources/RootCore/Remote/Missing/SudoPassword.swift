@@ -31,7 +31,11 @@ public final class SudoPassword: @unchecked Sendable, CustomStringConvertible, C
         lock.withLock {
             bytes.withUnsafeMutableBufferPointer { buffer in
                 guard let start = buffer.baseAddress else { return }
+                #if canImport(Darwin)
                 memset_s(start, buffer.count, 0, buffer.count)
+                #else
+                for i in 0..<buffer.count { start.advanced(by: i).pointee = 0 }
+                #endif
             }
             bytes.removeAll()
         }

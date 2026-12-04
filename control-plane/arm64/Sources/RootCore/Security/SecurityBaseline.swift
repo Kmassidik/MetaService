@@ -1,4 +1,16 @@
 import Foundation
+#if canImport(Darwin)
+private func isBooleanNSNumber(_ number: NSNumber) -> Bool {
+    CFGetTypeID(number) == CFBooleanGetTypeID()
+}
+#else
+// JSONSerialization on Linux bridges JSON booleans to NSNumber boxed from Bool;
+// digit-parsed JSON numbers arrive as Int/Double. Round-trip equality only holds for booleans.
+private func isBooleanNSNumber(_ number: NSNumber) -> Bool {
+    number == NSNumber(value: true) || number == NSNumber(value: false)
+}
+#endif
+
 
 /// What a helper checked about the machine's own settings. Every field is nil when the helper does not know; nil is never turned into false or zero.
 public struct SecurityBaseline: Codable, Equatable, Sendable {
@@ -47,7 +59,7 @@ public struct SecurityBaseline: Codable, Equatable, Sendable {
         try box.encode(pendingUpdates, forKey: .pendingUpdates)
     }
 
-    private static func isBoolean(_ number: NSNumber) -> Bool { CFGetTypeID(number) == CFBooleanGetTypeID() }
+    private static func isBoolean(_ number: NSNumber) -> Bool { isBooleanNSNumber(number) }
 
     private static func flag(_ value: Any?) -> Bool? {
         guard let number = value as? NSNumber, isBoolean(number) else { return nil }

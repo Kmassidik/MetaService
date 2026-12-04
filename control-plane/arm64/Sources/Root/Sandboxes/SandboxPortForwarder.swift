@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import RootCore
 
 /// One forwarded request, in plain values so the service needs no HTTP types: where it goes (the machine and the sandbox's

@@ -1,4 +1,8 @@
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
 import Foundation
 
 public enum SecretBoxError: Error, Equatable {
@@ -21,8 +25,7 @@ public struct SecretBox: Sendable {
     /// Reads the key file, or makes a new random one the first time. A file other users can read is refused.
     public static func loadOrCreate(path: String) throws -> SecretBox {
         guard FileManager.default.fileExists(atPath: path) else {
-            var bytes = [UInt8](repeating: 0, count: keyBytes)
-            guard SecRandomCopyBytes(kSecRandomDefault, keyBytes, &bytes) == errSecSuccess else { throw SecretBoxError.badKeyFile }
+            let bytes = RandomBytes.bytes(keyBytes)
             guard FileManager.default.createFile(atPath: path, contents: Data(Tokens.base64url(Data(bytes)).utf8), attributes: [.posixPermissions: 0o600]) else { throw SecretBoxError.badKeyFile }
             return try SecretBox(keyData: Data(bytes))
         }

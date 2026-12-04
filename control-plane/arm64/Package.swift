@@ -9,13 +9,16 @@ let package = Package(
         .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.5.0"),
         // 2.8.0 (2026-09-28). 2.8.1 is newer but not yet two weeks old.
         .package(url: "https://github.com/hummingbird-project/hummingbird-websocket.git", exact: "2.7.0"),
+        // Crypto on Linux: CryptoKit has no Linux build, swift-crypto provides the same APIs.
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "3.0.0"),
         .package(path: "../../shared/metaservice-shared"),
     ],
     targets: [
         // Pure rules, no I/O: validation, tokens, states, throttling, cookies. Testable on their own.
-        .target(name: "RootCore", dependencies: [.product(name: "MSCore", package: "metaservice-shared")], swiftSettings: [.swiftLanguageMode(.v5)]),
+        .target(name: "RootCore", dependencies: [.product(name: "MSCore", package: "metaservice-shared"), .product(name: "Crypto", package: "swift-crypto"), .product(name: "_CryptoExtras", package: "swift-crypto")], swiftSettings: [.swiftLanguageMode(.v5)]),
         // SQLite with bound parameters only, migrations, and one small store per table.
-        .target(name: "RootStore", dependencies: ["RootCore"], swiftSettings: [.swiftLanguageMode(.v5)],
+        .target(name: "CSQLite"),
+        .target(name: "RootStore", dependencies: ["RootCore", "CSQLite"], swiftSettings: [.swiftLanguageMode(.v5)],
                 linkerSettings: [.linkedLibrary("sqlite3")]),
         .executableTarget(
             name: "Root",

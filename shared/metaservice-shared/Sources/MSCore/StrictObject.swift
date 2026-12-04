@@ -101,6 +101,12 @@ public struct StrictObject {
     }
 
     private static func isBoolean(_ number: NSNumber) -> Bool {
+        #if canImport(Darwin)
         CFGetTypeID(number) == CFBooleanGetTypeID()
+        #else
+        // JSONSerialization on Linux bridges JSON booleans to NSNumber whose
+        // objCType is "c" (signed char). Numbers parsed from JSON digits are "q"/"i"/"d".
+        number.objCType[0] == UInt8(UnicodeScalar("c").value) && number == NSNumber(value: true) || number == NSNumber(value: false)
+        #endif
     }
 }

@@ -1,4 +1,8 @@
+import Crypto
+#if canImport(CommonCrypto)
 import CommonCrypto
+#endif
+import _CryptoExtras
 import Foundation
 import MSCore
 
@@ -12,7 +16,9 @@ public enum PasswordHash {
     public static func minimumLength(publicSite: Bool) -> Int { publicSite ? minLengthPublic : minLength }
     public static let maxLength = 200
 
+    /// Same PBKDF2-HMAC-SHA256 on both platforms, so hashes written on one OS verify on the other.
     public static func derive(password: String, salt: Data, iterations: Int) -> Data {
+        #if canImport(CommonCrypto)
         let secret = Array(password.utf8), saltList = [UInt8](salt)
         var out = [UInt8](repeating: 0, count: 32)
         _ = secret.withUnsafeBufferPointer { secretPointer in
@@ -24,6 +30,15 @@ public enum PasswordHash {
             }
         }
         return Data(out)
+        #else
+        let passwordBytes = Array(password.utf8)
+        let saltList = Array(salt)
+        let key = try! KDF.Insecure.PBKDF2.deriveKey(from: passwordBytes, salt: saltList,
+                                                     using: .sha256,
+                                                     outputByteCount: 32,
+                                                     unsafeUncheckedRounds: iterations)
+        return Data(key.withUnsafeBytes { Data($0) })
+        #endif
     }
 
     public static func randomSalt() -> Data {

@@ -1,4 +1,8 @@
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
 import Foundation
 
 /// A new Ed25519 key in the formats OpenSSH reads, made in memory: the private key is never written to a file in clear (it is sealed before it is stored).

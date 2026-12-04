@@ -1,4 +1,16 @@
 import Foundation
+#if canImport(Darwin)
+private func isBooleanNSNumber(_ number: NSNumber) -> Bool {
+    CFGetTypeID(number) == CFBooleanGetTypeID()
+}
+#else
+// JSONSerialization on Linux bridges JSON booleans to NSNumber boxed from Bool;
+// digit-parsed JSON numbers arrive as Int/Double. Round-trip equality only holds for booleans.
+private func isBooleanNSNumber(_ number: NSNumber) -> Bool {
+    number == NSNumber(value: true) || number == NSNumber(value: false)
+}
+#endif
+
 
 /// JSON-RPC 2.0 as MCP uses it over HTTP: one message per request. Parsing and the shapes of the replies, with no I/O.
 public enum McpRpcCode {
@@ -73,7 +85,7 @@ public enum McpJsonRpc {
     /// Nil when the client sent an id of another kind (a boolean, null, a list, a fraction).
     private static func readId(_ value: Any?) -> McpRpcId? {
         if let text = value as? String { return .text(text) }
-        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(), number.doubleValue == number.doubleValue.rounded(), abs(number.doubleValue) < 9e15 else { return nil }
+        guard let number = value as? NSNumber, !isBooleanNSNumber(number), number.doubleValue == number.doubleValue.rounded(), abs(number.doubleValue) < 9e15 else { return nil }
         return .number(number.intValue)
     }
 
