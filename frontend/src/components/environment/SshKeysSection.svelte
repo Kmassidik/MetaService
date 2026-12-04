@@ -46,7 +46,7 @@
 </script>
 
 <section class="card" aria-label="SSH keys">
-  <h2 class="head">SSH keys {#if answer}<span class="count">{answer.count}</span>{/if}</h2>
+  <h2 class="head">SSH keys {#if answer}<span class="count">({answer.count})</span>{/if}</h2>
   {#if !online}
     <p class="empty">{MACHINE_UNREACHABLE_TEXT}</p>
   {:else if failed && !answer}
@@ -67,7 +67,7 @@
 <style>
   .card { border: 1px solid var(--line); background: var(--surface); padding: 14px 16px; margin-top: 14px; }
   .head { margin: 0 0 8px; font: 700 13px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
-  .count { font: 12px var(--mono); color: var(--m60); border: 1px solid var(--line); padding: 0 6px; }
+  .count { font: 12px var(--mono); color: var(--m60); margin-left: 6px; }
   .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
   .empty { margin: 0; font: 12px var(--mono); color: var(--m50); }
 </style>
