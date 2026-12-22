@@ -19,3 +19,7 @@ Package.resolved.bak
 result
 .claude/
 join-share/state/
+docker/secrets/
+linux-build/state/
+linux-build/run/
+!linux-build/.env.example

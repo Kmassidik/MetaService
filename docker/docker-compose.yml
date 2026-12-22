@@ -1,0 +1,15 @@
+services:
+  metaservice-root:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: metaservice-root
+    restart: unless-stopped
+    network_mode: host        # parent binds 127.0.0.1:9100; shares the host loopback
+    volumes:
+      - metaservice-state:/state
+    environment:
+      - METASERVICE_STATE=/state
+
+volumes:
+  metaservice-state:
